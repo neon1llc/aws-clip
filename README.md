@@ -2,7 +2,7 @@
 
 AWS CLIP (AWS CLI Plus) sits in front of AWS CLI v2 for multi-profile work. It finds your profiles, logs in through each profile's own path, checks the active account and principal, and confirms risky commands against the account you expect. For one-off work, use `aws` directly.
 
-**Status:** v0.x, early software. Tests run against a fake AWS CLI and never contact AWS. I've only used it on my own machines.
+**Status:** v0.x, early software. Tests run against a fake AWS CLI and never contact AWS. It has only been used on its author's machines.
 
 **Not access control.** Anyone with a shell can run `aws` directly. Real limits belong in IAM, permission boundaries, and service control policies.
 
@@ -279,7 +279,7 @@ make check-models   # needs Python; compares the sensitive-output list with the 
 
 After a review changes `tools/genops/reviewed.json` or the pinned `botocore`, run `make generate`.
 
-Releases follow neon1's [release levels](https://github.com/neon1llc/neon1-corpus/blob/main/corpus/standards/versioning.md#release-levels): Implemented, Verified, Released, and Qualified. CI is the evidence for Verified. Qualified needs use outside my machines, following only this README.
+Releases follow neon1's [release levels](https://github.com/neon1llc/neon1-corpus/blob/main/corpus/standards/versioning.md#release-levels): Implemented, Verified, Released, and Qualified. CI is the evidence for Verified. Qualified needs use outside its author's machines, following only this README.
 
 ## License
 
