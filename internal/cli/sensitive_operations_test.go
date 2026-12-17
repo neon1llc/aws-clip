@@ -47,6 +47,8 @@ func TestGeneratedListSeparatesSecretsFromOrdinaryReads(t *testing.T) {
 		"cognito-idp:describe-user-pool-client":                  true,
 		"ec2:describe-vpn-connections":                           true,
 		"lightsail:get-relational-database-master-user-password": true,
+		"securityagent:list-actor-messages":                      true,
+		"continuum:list-pentest-actor-messages":                  true,
 		"sts:get-web-identity-token":                             true,
 		"rds:describe-db-instances":                              false,
 		"fsx:describe-file-systems":                              false,

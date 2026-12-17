@@ -13,7 +13,8 @@ AWS CLIP releases use `v0.MINOR.PATCH` until v1.0.0, following neon1's [versioni
 - Require Go 1.26 or later and test the current supported Go lines across Linux, macOS, and Windows.
 - Read-only classification now uses exact AWS model operations and reviewed AWS CLI custom commands; unreviewed read-shaped names require confirmation.
 - Workflow actions are pinned to immutable commits.
-- The sensitive-output and read lists follow botocore 1.44.21: 4 new operations that return API keys, activation credentials, or OAuth tokens need confirmation, and 325 new read operations run without it.
+- The sensitive-output and read lists follow botocore 1.45.2: 5 new operations that return API keys, activation credentials, OAuth tokens, or session tokens need confirmation, and 381 new read operations run without it.
+- `securityagent list-actor-messages` and `continuum list-pentest-actor-messages` need confirmation, because the messages they return hold one-time sign-in codes.
 - The sensitive-output list is generated from AWS service models instead of kept by hand. Read-style operations that return a credential-like member now need confirmation or a workflow allow rule, including `cognito-idp describe-user-pool-client`, `ec2 describe-vpn-connections`, `lightsail get-relational-database-master-user-password`, `sts get-web-identity-token`, and others. A reviewed list of false positives, such as `rds describe-db-instances`, stays read-only.
 - CI checks the list against the pinned `botocore` and compares operation names with botocore's own conversion. A weekly job fails when the newest models add an operation that needs review.
 
