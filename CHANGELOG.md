@@ -9,6 +9,7 @@ AWS CLIP releases use `v0.MINOR.PATCH` until v1.0.0, following neon1's [versioni
 - Direct execution tests prove sensitive-output reads need confirmation and are not started when confirmation is missing.
 
 ### Changed
+- Chore: a newer push replaces older queued checks on the same branch or pull request; releases and deploys are never cancelled.
 - README install commands now match the platform-specific binary names and checksum tools.
 - Require Go 1.26 or later and test the current supported Go lines across Linux, macOS, and Windows.
 - Read-only classification now uses exact AWS model operations and reviewed AWS CLI custom commands; unreviewed read-shaped names require confirmation.

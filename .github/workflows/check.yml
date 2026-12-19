@@ -12,6 +12,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request replaces its older checks. Pushes to main and manual runs are never cancelled
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     # Exercise the process and terminal adapters on each documented desktop platform
