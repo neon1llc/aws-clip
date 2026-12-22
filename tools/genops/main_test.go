@@ -1,4 +1,4 @@
-// main_test.go - Test the model reader and the CLI name conversion
+// tools/genops/main_test.go - Test the model reader and the CLI name conversion.
 
 package main
 

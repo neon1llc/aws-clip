@@ -1,4 +1,4 @@
-// cli_test.go - Exercise command parsing, process boundaries, and configuration
+// internal/cli/cli_test.go - Exercise command parsing, process boundaries, and configuration.
 
 package cli
 
@@ -39,6 +39,7 @@ type observedEnvironment struct {
 	Value string `json:"value,omitempty"`
 }
 
+// What the fake AWS CLI saw: its arguments and selected environment variables
 type observation struct {
 	Arguments   []string                       `json:"arguments"`
 	Environment map[string]observedEnvironment `json:"environment"`
@@ -154,10 +155,12 @@ func fakeAWS() {
 	}
 }
 
+// Match `aws configure <operation>` with no further arguments
 func isFakeConfigureCommand(arguments []string, operation string) bool {
 	return len(arguments) == 2 && arguments[0] == "configure" && arguments[1] == operation
 }
 
+// Parse `aws configure get KEY --profile NAME`; ok is false for any other shape
 func fakeConfigureGet(arguments []string) (key, profile string, ok bool) {
 	if len(arguments) != 5 || arguments[0] != "configure" || arguments[1] != "get" || arguments[3] != "--profile" {
 		return "", "", false
@@ -165,6 +168,7 @@ func fakeConfigureGet(arguments []string) (key, profile string, ok bool) {
 	return arguments[2], arguments[4], true
 }
 
+// Match the wrapper's STS identity call, which always carries --query
 func isFakeIdentityRequest(arguments []string) bool {
 	for index := 0; index+1 < len(arguments); index++ {
 		if arguments[index] == "sts" && arguments[index+1] == "get-caller-identity" {
@@ -174,6 +178,7 @@ func isFakeIdentityRequest(arguments []string) bool {
 	return false
 }
 
+// Exact STS arguments the wrapper sends to verify identity
 func fakeIdentityArguments() []string {
 	return []string{
 		"sts", "get-caller-identity",
@@ -182,6 +187,7 @@ func fakeIdentityArguments() []string {
 	}
 }
 
+// Exact arguments the wrapper sends to read a profile's region
 func fakeProfileRegionArguments(profile string) []string {
 	return []string{"configure", "get", "region", "--profile", profile}
 }
@@ -204,6 +210,7 @@ func appendCallLog(arguments []string) {
 	_, _ = file.Write(append(data, '\n'))
 }
 
+// Shell metacharacters reach AWS CLI as plain arguments, and its exit status comes back unchanged
 func TestExecPassesArgumentsLiterallyAndReturnsAWSStatus(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	observationPath := filepath.Join(t.TempDir(), "observation.json")
@@ -245,6 +252,7 @@ func TestExecPassesArgumentsLiterallyAndReturnsAWSStatus(t *testing.T) {
 	}
 }
 
+// Binary bytes, including NUL and 0xff, pass through all three streams untouched
 func TestExecPreservesBinaryStdinStdoutAndStderr(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	input := []byte{0x00, 'i', 'n', '\n', 0xff}
@@ -263,6 +271,7 @@ func TestExecPreservesBinaryStdinStdoutAndStderr(t *testing.T) {
 	}
 }
 
+// Without a terminal the pager and auto-prompt are off and stdout holds only the child's output
 func TestNonTTYDisablesPagerAndAutoPromptWithoutAddingOutput(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	observationPath := filepath.Join(t.TempDir(), "observation.json")
@@ -285,6 +294,7 @@ func TestNonTTYDisablesPagerAndAutoPromptWithoutAddingOutput(t *testing.T) {
 	assertEnvironment(t, observed, "AWS_CLI_AUTO_PROMPT", true, "off")
 }
 
+// A real wrapper process with null streams also turns the pager and auto-prompt off
 func TestProcessWithNullStreamsDisablesPagerAndAutoPrompt(t *testing.T) {
 	wrapper := makeProcessAlias(t, "fake-wrapper")
 	fake := makeProcessAlias(t, "fake-aws")
@@ -320,6 +330,7 @@ func TestProcessWithNullStreamsDisablesPagerAndAutoPrompt(t *testing.T) {
 	assertEnvironment(t, observed, "AWS_CLI_AUTO_PROMPT", true, "off")
 }
 
+// At a terminal the operator's pager and auto-prompt settings pass through
 func TestTTYLeavesPagerAndAutoPromptUntouched(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	observationPath := filepath.Join(t.TempDir(), "observation.json")
@@ -338,6 +349,7 @@ func TestTTYLeavesPagerAndAutoPromptUntouched(t *testing.T) {
 	assertEnvironment(t, observed, "AWS_CLI_AUTO_PROMPT", true, "on")
 }
 
+// Flags beat environment beat file, and unset values are left for AWS CLI to decide
 func TestConfigurationPrecedenceAndAWSDeferral(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	tests := []struct {
@@ -463,6 +475,7 @@ func TestConfigurationPrecedenceAndAWSDeferral(t *testing.T) {
 	})
 }
 
+// Doctor names credential variables in the environment but never prints their values
 func TestDoctorReportsCredentialEnvironmentWithoutExposingValues(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	callLog := filepath.Join(t.TempDir(), "calls.jsonl")
@@ -492,6 +505,7 @@ func TestDoctorReportsCredentialEnvironmentWithoutExposingValues(t *testing.T) {
 	}
 }
 
+// Multi-line or control-character settings are rejected before they reach diagnostics
 func TestConfiguredControlCharactersCannotInjectDiagnostics(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	tests := []struct {
@@ -539,6 +553,7 @@ func TestConfiguredControlCharactersCannotInjectDiagnostics(t *testing.T) {
 	}
 }
 
+// Doctor escapes control characters in paths it gets from the OS
 func TestDoctorEscapesUnsafeOSDerivedValues(t *testing.T) {
 	var output bytes.Buffer
 	writeDoctor(&output, awsInfo{
@@ -558,6 +573,7 @@ func TestDoctorEscapesUnsafeOSDerivedValues(t *testing.T) {
 	}
 }
 
+// A missing binary or AWS CLI v1 stops the wrapper with a clear status
 func TestMissingAndV1AWSAreRejectedBeforeExecution(t *testing.T) {
 	t.Run("missing binary", func(t *testing.T) {
 		rt, stdout, stderr := testRuntime(t, false, nil)
@@ -601,6 +617,7 @@ func TestMissingAndV1AWSAreRejectedBeforeExecution(t *testing.T) {
 	})
 }
 
+// An interrupt reaches the child and the wrapper exits with the shell's signal status
 func TestExecForwardsInterruptAndReportsSignalStatus(t *testing.T) {
 	if gostdruntime.GOOS == "windows" {
 		t.Skip("Windows interrupt delivery does not use POSIX exit status 130")
@@ -659,6 +676,7 @@ func TestExecForwardsInterruptAndReportsSignalStatus(t *testing.T) {
 	}
 }
 
+// exec refuses AWS arguments not placed after --
 func TestExecRequiresExplicitSeparator(t *testing.T) {
 	rt, stdout, stderr := testRuntime(t, false, nil)
 	status := run([]string{"exec", "sts", "get-caller-identity"}, rt)
@@ -667,6 +685,7 @@ func TestExecRequiresExplicitSeparator(t *testing.T) {
 	}
 }
 
+// Runtime with captured output, a private config directory and only the given environment
 func testRuntime(t *testing.T, interactive bool, stdin io.Reader, additionalEnvironment ...string) (runtime, *bytes.Buffer, *bytes.Buffer) {
 	t.Helper()
 	if stdin == nil {
@@ -689,6 +708,7 @@ func testRuntime(t *testing.T, interactive bool, stdin io.Reader, additionalEnvi
 	}, stdout, stderr
 }
 
+// PATH and temp-directory variables only, so host AWS settings never leak into tests
 func baseEnvironment() []string {
 	// Omit host AWS settings so unset-value tests stay machine-independent
 	environment := []string{"PATH=" + os.Getenv("PATH")}
@@ -738,6 +758,7 @@ func makeProcessAlias(t *testing.T, name string) string {
 	return target
 }
 
+// Write an owner-only configuration file in a temp directory and return its path
 func writeConfig(t *testing.T, content string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), configFileName)
@@ -747,6 +768,7 @@ func writeConfig(t *testing.T, content string) string {
 	return path
 }
 
+// Load what the fake AWS CLI recorded
 func readObservation(t *testing.T, path string) observation {
 	t.Helper()
 	data, err := os.ReadFile(path)
@@ -760,6 +782,7 @@ func readObservation(t *testing.T, path string) observation {
 	return observed
 }
 
+// Fail unless the fake saw the variable with the expected set state and value
 func assertEnvironment(t *testing.T, observed observation, name string, wantSet bool, wantValue string) {
 	t.Helper()
 	value := observed.Environment[name]
@@ -768,6 +791,7 @@ func assertEnvironment(t *testing.T, observed observation, name string, wantSet 
 	}
 }
 
+// Read the fake's JSON-lines call log, one argument list per call
 func readCallLog(t *testing.T, path string) [][]string {
 	t.Helper()
 	file, err := os.Open(path)

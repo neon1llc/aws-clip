@@ -1,6 +1,6 @@
 //go:build !windows
 
-// process_unix.go - Preserve Unix signals and native child exit statuses
+// internal/cli/process_unix.go - Preserve Unix signals and native child exit statuses.
 
 package cli
 
@@ -15,6 +15,7 @@ func forwardedSignals() []os.Signal {
 	return []os.Signal{syscall.SIGHUP, syscall.SIGINT, syscall.SIGQUIT, syscall.SIGTERM}
 }
 
+// Child's exit status, with signal deaths mapped to 128 plus the signal
 func processExitCode(exitError *exec.ExitError) int {
 	if status, ok := exitError.Sys().(syscall.WaitStatus); ok && status.Signaled() {
 		// Preserve the conventional shell status for signal termination

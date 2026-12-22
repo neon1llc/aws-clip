@@ -1,6 +1,6 @@
 //go:build darwin || dragonfly || freebsd || netbsd || openbsd
 
-// terminal_bsd.go - Detect interactive terminals on BSD-family systems
+// internal/cli/terminal_bsd.go - Detect interactive terminals on BSD-family systems.
 
 package cli
 

@@ -1,4 +1,4 @@
-// workflow.go - Validate, preview, and execute policy-controlled AWS sequences
+// internal/cli/workflow.go - Validate, preview, and execute policy-controlled AWS sequences.
 
 package cli
 
@@ -30,6 +30,7 @@ type workflow struct {
 	Steps         []workflowStep `json:"steps"`
 }
 
+// One named AWS CLI command in a workflow file
 type workflowStep struct {
 	Name        string   `json:"name"`
 	Description string   `json:"description,omitempty"`
@@ -59,6 +60,7 @@ type workflowContext struct {
 	ExpectedAccountID     *string `json:"expected_account_id,omitempty"`
 }
 
+// Planned step: the command, a count of extra arguments and the policy decision
 type workflowPlanStep struct {
 	Index               int    `json:"index"`
 	Name                string `json:"name"`
@@ -102,6 +104,7 @@ func readWorkflow(path string, maxSteps int) (workflow, error) {
 	return result, nil
 }
 
+// Check the schema version, text limits, step count, unique step names and every command
 func validateWorkflow(candidate workflow, maxSteps int) error {
 	if candidate.SchemaVersion != 1 {
 		return errors.New("workflow schema_version must be 1")
@@ -139,6 +142,7 @@ func validateWorkflow(candidate workflow, maxSteps int) error {
 	return nil
 }
 
+// Require printable single-line text within the byte limit, and non-blank when required
 func validateWorkflowText(field, value string, required bool, maxBytes int) error {
 	if required && strings.TrimSpace(value) == "" {
 		return fmt.Errorf("%s must not be empty", field)
@@ -195,6 +199,7 @@ func isAWSCommandToken(value string) bool {
 	return true
 }
 
+// Accept ASCII a-z and 0-9
 func isLowercaseLetterOrDigit(character byte) bool {
 	return (character >= 'a' && character <= 'z') || (character >= '0' && character <= '9')
 }
@@ -252,6 +257,7 @@ func buildWorkflowPlan(candidate workflow, settings Settings) workflowPlan {
 	return result
 }
 
+// Copy an optional string, keeping nil
 func cloneOptionalString(value *string) *string {
 	if value == nil {
 		return nil
@@ -259,6 +265,7 @@ func cloneOptionalString(value *string) *string {
 	return cloneString(value)
 }
 
+// Copy an optional integer, keeping nil
 func cloneOptionalInt(value *int) *int {
 	if value == nil {
 		return nil
@@ -314,6 +321,7 @@ func isReadOperation(command string) bool {
 	return false
 }
 
+// Require service:operation patterns of lowercase letters, digits, hyphens and * wildcards
 func validatePolicyRule(rule string) error {
 	service, operation, found := strings.Cut(rule, ":")
 	if !found || strings.Contains(operation, ":") || service == "" || operation == "" {
@@ -391,6 +399,7 @@ func writeWorkflowPlanText(output io.Writer, plan workflowPlan) {
 	fmt.Fprintln(output, "Decision: blocked by workflow policy")
 }
 
+// Encode the plan without HTML escaping
 func writeWorkflowPlanJSON(output io.Writer, plan workflowPlan) error {
 	encoder := json.NewEncoder(output)
 	encoder.SetEscapeHTML(false)

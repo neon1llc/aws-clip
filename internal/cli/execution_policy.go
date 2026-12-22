@@ -1,4 +1,4 @@
-// execution_policy.go - Explain and enforce direct AWS command policy
+// internal/cli/execution_policy.go - Explain and enforce direct AWS command policy.
 
 package cli
 
@@ -8,6 +8,7 @@ import (
 	"strings"
 )
 
+// Outcome of checking one direct command, with the reason shown to the operator
 type commandPolicyDecision struct {
 	Allowed bool
 	Reason  string
@@ -57,6 +58,7 @@ func writeExecutionPreview(path string, arguments []string, settings Settings, e
 	return exitOK
 }
 
+// Apply deny rules first, then allow rules and the profile and region limits; accounts are checked after STS
 func evaluateCommandPolicy(command, profile string, region *string, policy CommandPolicy) commandPolicyDecision {
 	for _, rule := range policy.Deny {
 		if wildcardMatch(rule, command) {
@@ -84,6 +86,7 @@ func evaluateCommandPolicy(command, profile string, region *string, policy Comma
 	return commandPolicyDecision{Allowed: true, Reason: reason}
 }
 
+// Report whether any wildcard rule matches the command
 func matchesAnyPolicyRule(rules []string, command string) bool {
 	for _, rule := range rules {
 		if wildcardMatch(rule, command) {
@@ -93,6 +96,7 @@ func matchesAnyPolicyRule(rules []string, command string) bool {
 	return false
 }
 
+// Region from wrapper settings, else AWS_REGION or AWS_DEFAULT_REGION; nil leaves it to the profile
 func localEffectiveRegion(settings Settings, environ []string) *string {
 	if settings.Region != nil {
 		return cloneString(settings.Region)
@@ -105,6 +109,7 @@ func localEffectiveRegion(settings Settings, environ []string) *string {
 	return nil
 }
 
+// Say when the region is left to the profile, which preview never resolves
 func previewRegion(region *string) string {
 	if region == nil {
 		return "<AWS profile default; not resolved during preview>"
@@ -112,6 +117,7 @@ func previewRegion(region *string) string {
 	return *region
 }
 
+// Word a requirement flag for the preview
 func requiredLabel(required bool) string {
 	if required {
 		return "required"
@@ -137,6 +143,7 @@ func redactedOptionNames(arguments []string) []string {
 	return names
 }
 
+// Accept only --lowercase-option names, which can't carry argument values
 func isSafeOptionName(value string) bool {
 	if len(value) < 3 || !strings.HasPrefix(value, "--") {
 		return false
@@ -149,6 +156,7 @@ func isSafeOptionName(value string) bool {
 	return true
 }
 
+// Classification label, marked when the operation returns sensitive output
 func executionClassification(operation executionOperation) string {
 	if operation.Sensitive {
 		return operation.Classification + "; sensitive output"
@@ -218,6 +226,7 @@ func runProfileExec(path string, arguments []string, settings Settings, environ 
 	return runAWS(path, effectiveArguments(arguments, settings), environ, rt.stdin, rt.stdout, rt.stderr)
 }
 
+// Print the resolved target, and the verified identity when there is one, before running
 func writeExecutionTarget(output io.Writer, profile string, region *string, operation executionOperation, identity *identityRecord, policy string) {
 	fmt.Fprintf(output, "aws-clip: target profile=%s region=%s operation=%s classification=%s policy=%s",
 		profile, displayOptionalString(region), operation.Command, executionClassification(operation), policy)

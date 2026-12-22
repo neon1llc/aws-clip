@@ -1,4 +1,4 @@
-// cli.go - Parse commands and coordinate AWS CLI-backed operations
+// internal/cli/cli.go - Parse commands and coordinate AWS CLI-backed operations.
 
 // Package cli implements profile, session, workflow, and process controls.
 // AWS service and credential behavior remains in the installed AWS CLI v2.
@@ -58,6 +58,7 @@ func Main(args []string, stdin *os.File, stdout, stderr *os.File) int {
 	})
 }
 
+// Parse the arguments, resolve settings and dispatch one command, returning its exit status
 func run(args []string, rt runtime) int {
 	request, err := parseArguments(args)
 	if err != nil {
@@ -213,6 +214,7 @@ type request struct {
 	help               bool
 }
 
+// Split arguments into the command, wrapper options and anything passed through to AWS CLI
 func parseArguments(args []string) (request, error) {
 	var result request
 	for index := 0; index < len(args); index++ {
@@ -332,6 +334,7 @@ func parseArguments(args []string) (request, error) {
 	return result, nil
 }
 
+// Report whether a word names one of the wrapper's commands
 func isCommand(value string) bool {
 	switch value {
 	case "profiles", "login", "logout", "context", "exec", "doctor", "plan", "run":
@@ -341,6 +344,7 @@ func isCommand(value string) bool {
 	}
 }
 
+// Report whether a flag is a wrapper option that takes a value
 func recognizedOption(name string) bool {
 	switch name {
 	case "--config", "--aws-binary", "--profile", "--region", "--retry-mode", "--max-attempts", "--connect-timeout", "--read-timeout", "--approve", "--approve-account", "--format", "--yes", "--preview":
@@ -350,6 +354,7 @@ func recognizedOption(name string) bool {
 	}
 }
 
+// Record one option value as a flag override; integer options must parse
 func setOption(target *overrides, name, value string) error {
 	valueCopy := value
 	switch name {
@@ -385,6 +390,7 @@ func setOption(target *overrides, name, value string) error {
 	return nil
 }
 
+// Parse an integer flag value without echoing it on failure
 func parseFlagInteger(name, value string) (int, error) {
 	parsed, err := strconv.Atoi(value)
 	if err != nil {
@@ -447,6 +453,7 @@ type limitedWriter struct {
 	remaining int
 }
 
+// Pass through bytes until the limit, then claim the rest written so the producer never blocks
 func (writer *limitedWriter) Write(data []byte) (int, error) {
 	originalLength := len(data)
 	if writer.remaining > 0 {
@@ -548,6 +555,7 @@ func writeDoctor(output io.Writer, info awsInfo, loaded loadedSettings, interact
 	fmt.Fprintf(output, "stream_mode: %s\n", mode)
 }
 
+// Show an unset setting as the AWS CLI default
 func displayOptionalString(value *string) string {
 	if value == nil {
 		return "aws-cli default"
@@ -555,6 +563,7 @@ func displayOptionalString(value *string) string {
 	return *value
 }
 
+// Show an unset number as the AWS CLI default
 func displayOptionalInt(value *int) string {
 	if value == nil {
 		return "aws-cli default"

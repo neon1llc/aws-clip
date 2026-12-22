@@ -1,4 +1,4 @@
-// session_test.go - Verify profile discovery, authentication, context, and guards
+// internal/cli/session_test.go - Verify profile discovery, authentication, context, and guards.
 
 package cli
 
@@ -12,6 +12,7 @@ import (
 	"testing"
 )
 
+// Profiles lists authentication and protection details without secrets
 func TestProfilesExposeSafeConfigurationMetadata(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	configPath := writeConfig(t, `{"profile":"prod","protected_profiles":{"prod":"210987654321"}}`)
@@ -55,6 +56,7 @@ func TestProfilesExposeSafeConfigurationMetadata(t *testing.T) {
 	}
 }
 
+// Login for a role profile signs in through its source profile, then confirms identity
 func TestLoginUsesSourceProfileAuthenticationAndVerifiesIdentity(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	callLog := filepath.Join(t.TempDir(), "calls.jsonl")
@@ -97,6 +99,7 @@ func TestLoginUsesSourceProfileAuthenticationAndVerifiesIdentity(t *testing.T) {
 	}
 }
 
+// Login creates a local session when none exists, and logout removes it
 func TestLoginBootstrapsAndLogsOutLocalSession(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 
@@ -134,6 +137,7 @@ func TestLoginBootstrapsAndLogsOutLocalSession(t *testing.T) {
 	})
 }
 
+// SSO logout signs out every profile on the session, so it needs explicit acknowledgement
 func TestSSOLogoutRequiresGlobalEffectAcknowledgement(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	profileConfig := `{"operations":{"sso_session":"company"}}`
@@ -169,6 +173,7 @@ func TestSSOLogoutRequiresGlobalEffectAcknowledgement(t *testing.T) {
 	})
 }
 
+// Context checks a protected profile's account and prints the versioned JSON shape
 func TestContextVerifiesProtectedAccountAndReturnsStableJSON(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	configPath := writeConfig(t, `{"profile":"prod","protected_profiles":{"prod":"123456789012"}}`)
@@ -190,6 +195,7 @@ func TestContextVerifiesProtectedAccountAndReturnsStableJSON(t *testing.T) {
 	}
 }
 
+// Destructive commands are refused without a terminal and run only after confirmation
 func TestExecRequiresConfirmationForDestructiveOperations(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	command := []string{"ec2", "terminate-instances", "--instance-ids", "i-example"}
@@ -223,6 +229,7 @@ func TestExecRequiresConfirmationForDestructiveOperations(t *testing.T) {
 	})
 }
 
+// exec needs an explicit profile and refuses --profile arguments and ambient access keys
 func TestExecBlocksProfileOverridesAndCredentialEnvironment(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 
@@ -264,6 +271,7 @@ func TestExecBlocksProfileOverridesAndCredentialEnvironment(t *testing.T) {
 	})
 }
 
+// A protected profile whose STS account differs from the expected one is refused
 func TestProtectedProfileRejectsAccountMismatch(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	configPath := writeConfig(t, `{"profile":"prod","protected_profiles":{"prod":"210987654321"}}`)
@@ -279,6 +287,7 @@ func TestProtectedProfileRejectsAccountMismatch(t *testing.T) {
 	}
 }
 
+// Changes on a protected profile need confirmation even with a matching account
 func TestProtectedProfileRequiresConfirmationForChanges(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	configPath := writeConfig(t, `{"profile":"prod","protected_profiles":{"prod":"123456789012"}}`)
@@ -296,6 +305,7 @@ func TestProtectedProfileRequiresConfirmationForChanges(t *testing.T) {
 	}
 }
 
+// Launches, S3 transfers and similar costly commands need confirmation
 func TestPotentiallyCostlyOperationsRequireConfirmation(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	tests := []struct {
@@ -325,6 +335,7 @@ func TestPotentiallyCostlyOperationsRequireConfirmation(t *testing.T) {
 	}
 }
 
+// Empty profile names and malformed account IDs fail configuration loading
 func TestProtectedProfileConfigurationIsValidated(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -345,6 +356,7 @@ func TestProtectedProfileConfigurationIsValidated(t *testing.T) {
 	}
 }
 
+// Report whether the call log holds the exact argument list
 func containsCall(calls [][]string, wanted []string) bool {
 	for _, call := range calls {
 		if reflect.DeepEqual(call, wanted) {

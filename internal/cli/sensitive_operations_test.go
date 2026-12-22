@@ -1,4 +1,4 @@
-// sensitive_operations_test.go - Check the generated sensitive-output list against known cases
+// internal/cli/sensitive_operations_test.go - Check the generated sensitive-output list against known cases.
 
 package cli
 

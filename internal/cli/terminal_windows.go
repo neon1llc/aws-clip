@@ -1,6 +1,6 @@
 //go:build windows
 
-// terminal_windows.go - Detect streams attached to a Windows console
+// internal/cli/terminal_windows.go - Detect streams attached to a Windows console.
 
 package cli
 

@@ -1,4 +1,4 @@
-// workflow_test.go - Verify workflow validation, policy, planning, and execution
+// internal/cli/workflow_test.go - Verify workflow validation, policy, planning, and execution.
 
 package cli
 
@@ -12,6 +12,7 @@ import (
 	"testing"
 )
 
+// Plan validates the workflow and reports each step's decision without calling AWS CLI
 func TestPlanValidatesAndEvaluatesPolicyWithoutAWS(t *testing.T) {
 	workflowPath := writeWorkflow(t, `{
   "schema_version": 1,
@@ -66,6 +67,7 @@ func TestPlanValidatesAndEvaluatesPolicyWithoutAWS(t *testing.T) {
 	}
 }
 
+// Writes are blocked unless allowed, and deny beats allow
 func TestWorkflowPolicyRequiresExplicitWriteAllowanceAndDenyWins(t *testing.T) {
 	workflowPath := writeWorkflow(t, `{
   "schema_version": 1,
@@ -105,6 +107,7 @@ func TestWorkflowPolicyRequiresExplicitWriteAllowanceAndDenyWins(t *testing.T) {
 	})
 }
 
+// Run needs the workflow's name as approval, then runs the steps in order
 func TestRunRequiresNamedApprovalAndExecutesAllowedStepsInOrder(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	callLog := filepath.Join(t.TempDir(), "calls.jsonl")
@@ -160,6 +163,7 @@ func TestRunRequiresNamedApprovalAndExecutesAllowedStepsInOrder(t *testing.T) {
 	})
 }
 
+// A failing step stops the run and its status becomes the wrapper's
 func TestRunStopsAfterFirstAWSFailureAndReturnsItsStatus(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	callLog := filepath.Join(t.TempDir(), "calls.jsonl")
@@ -186,6 +190,7 @@ func TestRunStopsAfterFirstAWSFailureAndReturnsItsStatus(t *testing.T) {
 	}
 }
 
+// Run refuses to start without an explicit profile
 func TestWorkflowRunRequiresExplicitProfile(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	callLog := filepath.Join(t.TempDir(), "calls.jsonl")
@@ -205,6 +210,7 @@ func TestWorkflowRunRequiresExplicitProfile(t *testing.T) {
 	}
 }
 
+// Unknown fields, repeated step names and global options inside a step fail validation
 func TestWorkflowValidationRejectsAmbiguousDefinitions(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -240,6 +246,7 @@ func TestWorkflowValidationRejectsAmbiguousDefinitions(t *testing.T) {
 	}
 }
 
+// Malformed rules, out-of-range step limits and unknown policy keys fail configuration loading
 func TestWorkflowPolicyConfigurationRejectsInvalidRulesAndLimits(t *testing.T) {
 	workflowPath := writeWorkflow(t, `{
   "schema_version": 1,
@@ -267,6 +274,7 @@ func TestWorkflowPolicyConfigurationRejectsInvalidRulesAndLimits(t *testing.T) {
 	}
 }
 
+// * matches any run of characters, and a pattern must match the whole service:operation
 func TestWildcardMatchUsesOnlyAsteriskSemantics(t *testing.T) {
 	tests := []struct {
 		pattern string
@@ -286,6 +294,7 @@ func TestWildcardMatchUsesOnlyAsteriskSemantics(t *testing.T) {
 	}
 }
 
+// Reads that return credentials need an explicit allow rule
 func TestSensitiveOutputOperationsRequireExplicitAllowance(t *testing.T) {
 	commands := []string{
 		"cognito-identity:get-open-id-token",
@@ -316,6 +325,7 @@ func TestSensitiveOutputOperationsRequireExplicitAllowance(t *testing.T) {
 	}
 }
 
+// A get- operation outside the models isn't trusted as a read without an allow rule
 func TestWorkflowUnknownReadShapedOperationRequiresAllowance(t *testing.T) {
 	command := "example:get-future-operation"
 	if allowed, reason := evaluateWorkflowCommand(command, WorkflowPolicy{}); allowed || reason != "operation is not read-oriented or explicitly allowed" {
@@ -327,6 +337,7 @@ func TestWorkflowUnknownReadShapedOperationRequiresAllowance(t *testing.T) {
 	}
 }
 
+// Write a workflow file in a temp directory and return its path
 func writeWorkflow(t *testing.T, content string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "workflow.json")

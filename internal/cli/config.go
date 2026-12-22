@@ -1,4 +1,4 @@
-// config.go - Resolve aws-clip settings and validate local safety policy
+// internal/cli/config.go - Resolve aws-clip settings and validate local safety policy.
 
 package cli
 
@@ -48,12 +48,14 @@ type CommandPolicy struct {
 	AllowedAccountIDs []string
 }
 
+// Workflow allow and deny rules and step limit as written in the configuration file
 type workflowPolicyFile struct {
 	Allow    []string `json:"allow"`
 	Deny     []string `json:"deny"`
 	MaxSteps *int     `json:"max_steps"`
 }
 
+// Direct-command policy as written in the configuration file; empty lists allow everything
 type commandPolicyFile struct {
 	Allow             []string `json:"allow"`
 	Deny              []string `json:"deny"`
@@ -108,6 +110,7 @@ type overrides struct {
 	ConfigPath *string
 }
 
+// Resolved settings plus the configuration path and whether it was read
 type loadedSettings struct {
 	Settings   Settings
 	ConfigPath string
@@ -204,6 +207,7 @@ func readConfig(path string, required bool) (fileSettings, bool, error) {
 	return settings, true, nil
 }
 
+// Read AWS_CLIP_* variables as one settings layer; integers must parse
 func environmentSettings(environ []string) (fileSettings, error) {
 	var settings fileSettings
 	setStringFromEnvironment(environ, "AWS_CLIP_AWS_BINARY", &settings.AWSBinary)
@@ -224,6 +228,7 @@ func environmentSettings(environ []string) (fileSettings, error) {
 	return settings, nil
 }
 
+// Set the target to a copy of the variable's value when it is present
 func setStringFromEnvironment(environ []string, name string, target **string) {
 	if value, ok := lookupEnvironment(environ, name); ok {
 		valueCopy := value
@@ -231,6 +236,7 @@ func setStringFromEnvironment(environ []string, name string, target **string) {
 	}
 }
 
+// Parse an integer variable; nil when it is absent
 func intFromEnvironment(environ []string, name string) (*int, error) {
 	value, ok := lookupEnvironment(environ, name)
 	if !ok {
@@ -306,11 +312,13 @@ func applyLayer(target *Settings, layer fileSettings) {
 	}
 }
 
+// Copy a non-nil string so later changes don't alias the original
 func cloneString(value *string) *string {
 	copy := *value
 	return &copy
 }
 
+// Copy a non-nil integer so later changes don't alias the original
 func cloneInt(value *int) *int {
 	copy := *value
 	return &copy
@@ -400,6 +408,7 @@ func validateSettings(settings Settings) error {
 	return nil
 }
 
+// Accept exactly 12 ASCII digits
 func isAWSAccountID(value string) bool {
 	if len(value) != 12 {
 		return false

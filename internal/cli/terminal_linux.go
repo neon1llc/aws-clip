@@ -1,6 +1,6 @@
 //go:build linux
 
-// terminal_linux.go - Detect interactive terminals on Linux
+// internal/cli/terminal_linux.go - Detect interactive terminals on Linux.
 
 package cli
 

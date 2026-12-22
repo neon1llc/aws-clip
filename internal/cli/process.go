@@ -1,4 +1,4 @@
-// process.go - Run AWS CLI commands with native streams, signals, and statuses
+// internal/cli/process.go - Run AWS CLI commands with native streams, signals, and statuses.
 
 package cli
 

@@ -1,4 +1,4 @@
-// session.go - Discover AWS profiles and enforce identity-bound session operations
+// internal/cli/session.go - Discover AWS profiles and enforce identity-bound session operations.
 
 package cli
 
@@ -35,6 +35,7 @@ type profileRecord struct {
 	LoginProfile string `json:"-"`
 }
 
+// Versioned JSON output of the profiles command
 type profilesDocument struct {
 	SchemaVersion int             `json:"schema_version"`
 	Profiles      []profileRecord `json:"profiles"`
@@ -47,6 +48,7 @@ type identityRecord struct {
 	UserID  string `json:"UserId"`
 }
 
+// Versioned JSON output of the context command
 type contextDocument struct {
 	SchemaVersion     int     `json:"schema_version"`
 	Profile           string  `json:"profile"`
@@ -78,6 +80,7 @@ type boundedOutput struct {
 	exceeded bool
 }
 
+// Buffer up to the limit, note any overflow and claim it all written so the child never blocks
 func (output *boundedOutput) Write(data []byte) (int, error) {
 	originalLength := len(data)
 	remaining := output.limit - output.buffer.Len()
@@ -97,10 +100,12 @@ func (output *boundedOutput) Write(data []byte) (int, error) {
 	return originalLength, nil
 }
 
+// Buffered bytes, up to the limit
 func (output *boundedOutput) Bytes() []byte {
 	return output.buffer.Bytes()
 }
 
+// Buffered text, up to the limit
 func (output *boundedOutput) String() string {
 	return output.buffer.String()
 }
@@ -280,6 +285,7 @@ func hasConfigValue(path string, environ []string, profile, key string) bool {
 	return runAWS(path, []string{"configure", "get", key, "--profile", profile}, inspectionEnvironment(environ), strings.NewReader(""), nil, io.Discard) == exitOK
 }
 
+// Pointer to a copy of the value
 func stringPointer(value string) *string {
 	copy := value
 	return &copy
@@ -308,6 +314,7 @@ func runContext(path string, settings Settings, environ []string, format string,
 	return writeContext(context, format, rt)
 }
 
+// Combine the profile record, verified identity and effective region into the context output
 func buildContext(path string, settings Settings, environ []string, profile profileRecord, identity identityRecord) contextDocument {
 	return contextDocument{
 		SchemaVersion:     1,
@@ -324,6 +331,7 @@ func buildContext(path string, settings Settings, environ []string, profile prof
 	}
 }
 
+// Print the context as JSON or text and return the exit status
 func writeContext(context contextDocument, format string, rt runtime) int {
 	if format == "json" {
 		encoder := json.NewEncoder(rt.stdout)
@@ -619,6 +627,7 @@ func classifyExecutionCommand(arguments []string) executionOperation {
 	return operation
 }
 
+// Flag operations whose verb prefix, or known s3 and cloudformation commands, change resources
 func isKnownMutatingOperation(service, operation string) bool {
 	for _, prefix := range []string{
 		"add-", "associate-", "attach-", "authorize-", "cancel-", "close-", "create-", "delete-", "deregister-", "detach-",
@@ -687,6 +696,7 @@ func rejectCredentialEnvironment(environ []string, stderr io.Writer) int {
 	return exitPolicy
 }
 
+// Refuse a protected profile whose verified account differs from the expected one
 func verifyExpectedAccount(profile profileRecord, identity identityRecord, stderr io.Writer) int {
 	if !profile.Protected || *profile.ExpectedAccount == identity.Account {
 		return exitOK
@@ -695,6 +705,7 @@ func verifyExpectedAccount(profile profileRecord, identity identityRecord, stder
 	return exitIdentity
 }
 
+// Report whether the list holds the exact value
 func containsString(values []string, target string) bool {
 	for _, value := range values {
 		if value == target {

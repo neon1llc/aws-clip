@@ -1,6 +1,6 @@
 //go:build !linux && !darwin && !dragonfly && !freebsd && !netbsd && !openbsd && !windows
 
-// terminal_unsupported.go - Disable interactive mode on unsupported platforms
+// internal/cli/terminal_unsupported.go - Disable interactive mode on unsupported platforms.
 
 package cli
 

@@ -1,4 +1,4 @@
-// execution_policy_test.go - Verify direct command classification and safety gates
+// internal/cli/execution_policy_test.go - Verify direct command classification and safety gates.
 
 package cli
 
@@ -12,6 +12,7 @@ import (
 	"testing"
 )
 
+// Read-only commands run without a prompt or an STS call
 func TestReadOnlyExecSkipsConfirmationAndIdentityPreflight(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	callLog := filepath.Join(t.TempDir(), "calls.jsonl")
@@ -28,6 +29,7 @@ func TestReadOnlyExecSkipsConfirmationAndIdentityPreflight(t *testing.T) {
 	}
 }
 
+// Known mutations and unknown operations both need confirmation when non-interactive
 func TestExecRefusesKnownAndUnknownChangesWithoutConfirmation(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	tests := []struct {
@@ -72,6 +74,7 @@ func TestExecRequiresConfirmationForSensitiveOutput(t *testing.T) {
 	}
 }
 
+// A malformed service or operation fails before AWS CLI is ever called
 func TestExecRejectsMalformedCommandBeforeAWSInspection(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	callLog := filepath.Join(t.TempDir(), "calls.jsonl")
@@ -87,6 +90,7 @@ func TestExecRejectsMalformedCommandBeforeAWSInspection(t *testing.T) {
 	}
 }
 
+// A deny rule blocks a command even when allow rules and --yes would permit it
 func TestCommandPolicyDenyOverridesAllowAndYes(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	configPath := writeConfig(t, `{
@@ -111,6 +115,7 @@ func TestCommandPolicyDenyOverridesAllowAndYes(t *testing.T) {
 	}
 }
 
+// Commands, profiles or regions outside a configured allowlist are refused
 func TestCommandPolicyAllowlistsFailClosed(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	command := []string{"ec2", "describe-regions"}
@@ -160,6 +165,7 @@ func TestCommandPolicyAllowlistsFailClosed(t *testing.T) {
 	}
 }
 
+// Only an explicit yes at the prompt runs a change; anything else cancels
 func TestInteractiveExecRequiresAffirmativeConfirmation(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	command := []string{"secretsmanager", "put-secret-value", "--secret-id", "example", "--secret-string", "must-not-appear"}
@@ -190,6 +196,7 @@ func TestInteractiveExecRequiresAffirmativeConfirmation(t *testing.T) {
 	})
 }
 
+// Preview calls no AWS CLI and shows option names without their values
 func TestExecPreviewIsOfflineAndRedactsValues(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	callLog := filepath.Join(t.TempDir(), "calls.jsonl")
@@ -221,6 +228,7 @@ func TestExecPreviewIsOfflineAndRedactsValues(t *testing.T) {
 	}
 }
 
+// The account allowlist is checked against the STS identity before running
 func TestCommandPolicyAccountAllowlistGuardsTarget(t *testing.T) {
 	fake := makeProcessAlias(t, "fake-aws")
 	command := []string{"ec2", "describe-regions"}
@@ -270,6 +278,7 @@ func TestCommandPolicyAccountAllowlistGuardsTarget(t *testing.T) {
 	})
 }
 
+// Invalid rules, account IDs and unknown fields fail configuration loading
 func TestCommandPolicyConfigurationValidation(t *testing.T) {
 	tests := []struct {
 		name      string
