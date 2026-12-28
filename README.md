@@ -46,7 +46,7 @@ Then confirm that AWS CLI v2 is on `PATH` and run:
 aws-clip doctor
 ```
 
-Release binaries are provided for Linux and macOS on amd64 and arm64. Windows amd64 is supported through `go install`; prebuilt Windows binaries are not provided. CI tests Go 1.26 and 1.27 on Linux, macOS, and Windows.
+Release binaries are provided for Linux and macOS on amd64 and arm64. Windows amd64 is supported through `go install`; prebuilt Windows binaries are not provided. CI tests Go 1.26 and 1.27 on Linux and Windows, and 1.27 on macOS, for every change. Both run on macOS before a release.
 
 Or build from a clone:
 
