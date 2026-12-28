@@ -6,9 +6,12 @@ AWS CLIP releases use `v0.MINOR.PATCH` until v1.0.0, following neon1's [versioni
 
 ### Added
 - CI tests on Linux, macOS, and Windows, checks clean Go installs, cross-builds every release binary target, and scans source files for secrets.
+- Release binaries carry a signed build record from the next version on: `gh attestation verify <file> --repo neon1llc/aws-clip` shows the commit and workflow that built one.
+- CI checks the Go standard library and modules for known vulnerabilities, and Dependabot proposes updates monthly.
 - Direct execution tests prove sensitive-output reads need confirmation and are not started when confirmation is missing.
 
 ### Changed
+- Binaries are built and attached before a release is published, so a published release never changes.
 - Chore: a newer push replaces older queued checks on the same branch or pull request; releases and deploys are never cancelled.
 - README install commands now match the platform-specific binary names and checksum tools.
 - Require Go 1.26 or later and test the current supported Go lines across Linux, macOS, and Windows.
