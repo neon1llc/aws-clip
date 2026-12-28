@@ -11,6 +11,7 @@ AWS CLIP releases use `v0.MINOR.PATCH` until v1.0.0, following neon1's [versioni
 - Direct execution tests prove sensitive-output reads need confirmation and are not started when confirmation is missing.
 
 ### Changed
+- Chore: everyday changes run one macOS job; the full macOS set runs before a release.
 - Binaries are built and attached before a release is published, so a published release never changes.
 - Chore: a newer push replaces older queued checks on the same branch or pull request; releases and deploys are never cancelled.
 - README install commands now match the platform-specific binary names and checksum tools.
