@@ -1,0 +1,23 @@
+# .editorconfig - One indent and line ending in every editor.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Two spaces at a line's end are a line break here
+[*.md]
+trim_trailing_whitespace = false
+
+# Go and Make need tabs
+[{*.go,Makefile}]
+indent_style = tab
+
+# Python's own guide
+[*.py]
+indent_size = 4
