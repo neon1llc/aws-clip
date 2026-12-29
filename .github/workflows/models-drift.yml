@@ -1,3 +1,5 @@
+# .github/workflows/models-drift.yml - Fails when new AWS operations need review.
+
 name: models-drift
 
 # New AWS operations appear in botocore every week. This job regenerates the sensitive-output list from

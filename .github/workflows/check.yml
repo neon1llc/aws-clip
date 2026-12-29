@@ -1,3 +1,5 @@
+# .github/workflows/check.yml - Checks every change before it can merge.
+
 name: check
 
 # The gates every change must pass. They run on pull requests. On main the release
