@@ -28,6 +28,7 @@
     "ecr:get-login-password": "A customization of the AWS CLI with no service-model operation",
     "eks:get-token": "A customization of the AWS CLI with no service-model operation",
     "securityagent:list-actor-messages": "Returns MFA message bodies, which carry one-time codes and sign-in links, and the model marks them by shape, not by name",
+    "securityhub:get-provider-tenant": "Tenant data holds a third-party provider's settings, which the model marks sensitive by shape, not by name",
     "ssm:get-parameter*": "Values are secret for SecureString parameters, and the model marks the member by name, not by type"
   }
 }
